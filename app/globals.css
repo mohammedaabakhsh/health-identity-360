@@ -916,7 +916,7 @@ footer > span,
 .page-kicker {
   font-size: 13px;
 }
-.origin{width:min(1180px,calc(100% - 40px));margin:60px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:clamp(24px,4vw,54px);background:linear-gradient(115deg,#f6fbfa,#e5f8f3);border-radius:24px;align-items:center}
+.origin{width:min(1180px,calc(100% - 40px));margin:12px auto clamp(24px,4vw,52px);display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:clamp(24px,4vw,54px);background:linear-gradient(115deg,#f6fbfa,#e5f8f3);border-radius:24px;align-items:center}
 .origin strong{font-size:20px;line-height:1.65}
 .origin p,.emergency-modal p,.emergency-modal blockquote{font-size:15px;line-height:1.9;color:var(--ink-2)}
 .emergency-modal{margin:auto;color:var(--ink);max-height:90dvh;overscroll-behavior:contain}

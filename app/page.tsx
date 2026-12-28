@@ -149,6 +149,21 @@ export default function Home() {
         </button>
       </header>
 
+      <section className="origin" id="story">
+        <SectionHeading overline="قصة الهوية الصحية 360" title="من واقع تجربة… بدأت الفكرة"
+          text="وصل مريض إلى الطوارئ في حالة حرجة. لم يستطع الإجابة عن أسئلة الطبيب، ولم يعرف مرافقوه أسماء أدويته أو ما إذا كان يعاني من حساسية تجاه أحدها." />
+        <div>
+          <strong>كيف يعرف الطبيب ما يحتاجه حين يتعذّر على المريض الكلام؟</strong>
+          <p>من هذا السؤال بدأتُ بتصميم هوية صحية تتيح للطبيب المخوّل الاطلاع على المعلومات الحرجة عبر رمز الطوارئ، مع الحفاظ على خصوصية بقية الملف.</p>
+          <div className="identity-actions">
+            <button className="primary-button" onClick={() => {remember(); setStage(null); setPersonal(true); revealPanel();}}>أنشئ هويتك الصحية <span aria-hidden="true">←</span></button>
+            <button className="subtle" onClick={() => {remember(); setPersonal(false); setStage("arrival"); revealPanel();}}>جرّب سيناريو الطوارئ</button>
+          </div>
+        </div>
+      </section>
+      {stage && <EmergencyPanel stage={stage} next={() => stage === "arrival" ? setStage("scan") : stage === "scan" ? openCard() : setStage("log")} time={logs[0]} close={finish} />}
+      {personal && <PersonalIdentity close={finish} />}
+
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow"><i />رعاية صحية مستمرة</span>
@@ -223,20 +238,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="origin" id="story">
-        <SectionHeading overline="قصة الهوية الصحية 360" title="من واقع تجربة… بدأت الفكرة"
-          text="وصل مريض إلى الطوارئ في حالة حرجة. لم يستطع الإجابة عن أسئلة الطبيب، ولم يعرف مرافقوه أسماء أدويته أو ما إذا كان يعاني من حساسية تجاه أحدها." />
-        <div>
-          <strong>كيف يعرف الطبيب ما يحتاجه حين يتعذّر على المريض الكلام؟</strong>
-          <p>من هذا السؤال بدأتُ بتصميم هوية صحية تتيح للطبيب المخوّل الاطلاع على المعلومات الحرجة عبر رمز الطوارئ، مع الحفاظ على خصوصية بقية الملف.</p>
-          <div className="identity-actions">
-            <button className="primary-button" onClick={() => {remember(); setStage(null); setPersonal(true); revealPanel();}}>أنشئ هويتك الصحية <span aria-hidden="true">←</span></button>
-            <button className="subtle" onClick={() => {remember(); setPersonal(false); setStage("arrival"); revealPanel();}}>جرّب سيناريو الطوارئ</button>
-          </div>
-        </div>
-      </section>
-      {stage && <EmergencyPanel stage={stage} next={() => stage === "arrival" ? setStage("scan") : stage === "scan" ? openCard() : setStage("log")} time={logs[0]} close={finish} />}
-      {personal && <PersonalIdentity close={finish} />}
       <section id="idea" className="idea-section">
         <SectionHeading
           overline="01 — الفكرة"
