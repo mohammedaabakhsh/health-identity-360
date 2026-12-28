@@ -16,8 +16,8 @@ writeFileSync("index.html",`<!doctype html>
 <title>${field("title")}</title>
 <meta name="description" content="${field("description")}">
 <link rel="icon" href="./favicon.svg">
-<link rel="stylesheet" href="./app/globals.css">
-<script defer src="./health.js"></script>
+<link rel="stylesheet" href="./app/globals.css?v=2">
+<script defer src="./health.js?v=2"></script>
 </head>
 <body style="margin:0"><div id="root"></div></body>
 </html>

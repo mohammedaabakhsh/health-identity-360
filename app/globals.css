@@ -932,3 +932,21 @@ body:has(dialog[open]){overflow:hidden}
 .critical span,.emergency-modal .modal-person span,.modal-contact span,.emergency-modal .modal-title span{font-size:12px}
 .critical b[dir=ltr]{text-align:right}
 @media(max-width:760px){.origin{grid-template-columns:1fr;gap:22px}.critical{grid-template-columns:1fr 1fr}.critical>div:nth-child(3){grid-column:1/-1}.modal-contact{flex-direction:row;align-items:center}}
+.identity-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.subtle{background:none;border:none;color:var(--mint-dark);padding:10px 0;font-size:14px;font-weight:700}
+.inline-panel,.emergency-modal.inline-panel{position:relative;margin:24px auto;width:min(740px,calc(100% - 32px));max-height:none;padding:clamp(20px,4vw,36px);background:white;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);scroll-margin-top:18px;outline:none;overflow-wrap:anywhere}
+.identity-panel h2{font-size:clamp(21px,3vw,28px);margin:10px 0}
+.identity-panel p{color:var(--ink-2);line-height:1.8;font-size:14px}
+.identity-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.identity-fields label{display:grid;gap:8px;font-size:14px;font-weight:bold}
+.identity-fields .wide{grid-column:1/-1}
+.identity-fields :is(input,select,textarea){width:100%;min-width:0;min-height:48px;padding:11px;border:1px solid #bfd7d5;border-radius:10px;background:#f8fbfb;font:normal 16px/1.5 Tahoma,Arial,sans-serif;color:var(--ink)}
+.identity-panel .identity-actions{margin-top:24px}
+.identity-panel .critical{grid-template-columns:repeat(2,minmax(0,1fr))}
+.identity-panel .critical b{white-space:pre-wrap}
+.my-pass{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:clamp(14px,4vw,28px);background:linear-gradient(125deg,#0a6968,#082e39);color:white;border-radius:20px;line-height:1.8;font-size:14px}
+.my-pass .brand,.my-pass .brand b{color:white}
+.my-pass h3{font-size:21px;margin:12px 0}
+.my-pass button{background:white;color:var(--ink);border:0;border-radius:12px;padding:6px;flex:0 0 90px;font-size:11px}
+.my-pass button svg{display:block;width:100%;height:auto}
+@media(max-width:600px){.identity-fields,.identity-panel .critical{grid-template-columns:minmax(0,1fr)}.my-pass .brand{font-size:11px}.my-pass .brand-mark{display:none}.identity-actions .primary-button{width:100%;justify-content:center}}

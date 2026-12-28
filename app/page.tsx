@@ -91,8 +91,18 @@ function SectionHeading({
 export default function Home() {
   const [view, setView] = useState<View>("overview");
   const [stage, setStage] = useState<"arrival" | "scan" | "card" | "log" | null>(null);
+  const [personal, setPersonal] = useState(false);
+  const trigger = useRef<HTMLElement | null>(null);
+  const remember = () => { trigger.current = document.activeElement as HTMLElement; };
+  const finish = () => {
+    setStage(null);
+    setPersonal(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  };
   const [logs, setLogs] = useState<string[]>([]);
   const openCard = () => {
+    if (!stage) remember();
+    setPersonal(false);
     const time = new Date().toLocaleTimeString("ar-SA");
     setLogs(items => [time, ...items]);
     setStage("card");
@@ -219,9 +229,14 @@ export default function Home() {
         <div>
           <strong>كيف يعرف الطبيب ما يحتاجه حين يتعذّر على المريض الكلام؟</strong>
           <p>من هذا السؤال بدأتُ بتصميم هوية صحية تتيح للطبيب المخوّل الاطلاع على المعلومات الحرجة عبر رمز الطوارئ، مع الحفاظ على خصوصية بقية الملف.</p>
-          <button className="primary-button" onClick={() => setStage("arrival")}>جرّب سيناريو الطوارئ <span>←</span></button>
+          <div className="identity-actions">
+            <button className="primary-button" onClick={() => {remember(); setStage(null); setPersonal(true); revealPanel();}}>أنشئ هويتك الصحية <span aria-hidden="true">←</span></button>
+            <button className="subtle" onClick={() => {remember(); setPersonal(false); setStage("arrival"); revealPanel();}}>جرّب سيناريو الطوارئ</button>
+          </div>
         </div>
       </section>
+      {stage && <EmergencyPanel stage={stage} next={() => stage === "arrival" ? setStage("scan") : stage === "scan" ? openCard() : setStage("log")} time={logs[0]} close={finish} />}
+      {personal && <PersonalIdentity close={finish} />}
       <section id="idea" className="idea-section">
         <SectionHeading
           overline="01 — الفكرة"
@@ -373,7 +388,7 @@ export default function Home() {
         <span>Health Identity 360</span>
       </footer>
 
-      {stage && <EmergencyModal stage={stage} next={() => stage === "arrival" ? setStage("scan") : stage === "scan" ? openCard() : setStage("log")} time={logs[0]} close={() => setStage(null)} />}
+
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
@@ -539,17 +554,11 @@ function CriticalData() {
   </>;
 }
 
-function EmergencyModal({stage, next, time, close}: {
+function EmergencyPanel({stage, next, time, close}: {
   stage: "arrival" | "scan" | "card" | "log"; next: () => void; time?: string; close: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  useEffect(() => { ref.current?.scrollTo(0,0); }, [stage]);
-  return <dialog ref={ref} className="emergency-modal" aria-labelledby="case-title" onCancel={close}>
+  useEffect(revealPanel, [stage]);
+  return <section id="identity-panel" tabIndex={-1} className="emergency-modal inline-panel" aria-labelledby="case-title">
     <button className="modal-close" onClick={close} aria-label="إغلاق">×</button>
     <div aria-live="polite">
       <div className="modal-title"><i>✚</i><div><span>قسم الطوارئ · مستشفى الجامعة</span>
@@ -571,5 +580,65 @@ function EmergencyModal({stage, next, time, close}: {
     <button className="primary-button" onClick={stage === "log" ? close : next}>
       {{arrival:"الانتقال إلى رمز الطوارئ",scan:"مسح الرمز وعرض البطاقة",card:"عرض سجل الاطلاع",log:"إنهاء السيناريو"}[stage]}
     </button>
-  </dialog>;
+  </section>;
+}
+
+function revealPanel() {
+  requestAnimationFrame(() => {
+    const panel = document.getElementById("identity-panel");
+    panel?.focus({preventScroll:true});
+    panel?.scrollIntoView({block:"start",behavior:"instant"});
+  });
+}
+
+const emptyIdentity = {name:"", age:"", blood:"", allergies:"", conditions:"", meds:"", contact:""};
+function PersonalIdentity({close}: {close:()=>void}) {
+  const [info,setInfo] = useState(emptyIdentity);
+  const [step,setStep] = useState<"form"|"identity"|"doctor">("form");
+  useEffect(revealPanel,[step]);
+  const bind = (key:keyof typeof info) => ({
+    value:info[key],
+    onChange:(event:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>{
+      setInfo({...info,[key]:event.target.value});
+    }
+  });
+  const value = (key:keyof typeof info) => info[key].trim() || "غير محدد";
+  return <section className="inline-panel identity-panel" id="identity-panel" tabIndex={-1} aria-labelledby="identity-title">
+    <button className="modal-close" aria-label="إغلاق ومسح البيانات" onClick={close}>×</button>
+    <span className="page-kicker">الهوية الصحية 360</span>
+    <h2 id="identity-title">{{form:"أنشئ هويتك الصحية",identity:"بطاقتك الصحية",doctor:"بطاقة الطوارئ من منظور الطبيب"}[step]}</h2>
+    {step==="form" ? <form autoComplete="off" onSubmit={e=>{e.preventDefault();if(info.name.trim())setStep("identity")}}>
+      <p>استخدم اسمًا مستعارًا وبيانات افتراضية. تبقى البيانات في الصفحة حتى إغلاق البطاقة أو تحديث الصفحة.</p>
+      <div className="identity-fields">
+        <label>الاسم<input {...bind("name")} required pattern=".*\S.*" maxLength={55} placeholder="مثال، سارة" /></label>
+        <label>العمر بالسنوات<input {...bind("age")} type="number" inputMode="numeric" min="0" max="130" placeholder="مثل ٣٤"/></label>
+        <label>فصيلة الدم<select {...bind("blood")}><option value="">غير محددة</option>{["O+","O-","A+","A-","B+","B-","AB+","AB-"].map(b=><option key={b} value={b} dir="ltr">{b}</option>)}</select></label>
+        <label>رقم التواصل للطوارئ<input type="tel" {...bind("contact")} maxLength={24} placeholder="05X XXX XXXX" /></label>
+        <label>الحساسية وشدتها<textarea {...bind("allergies")} maxLength={300} placeholder="المادة المسببة للحساسية وشدة التفاعل"/></label>
+        <label>الأمراض المزمنة<textarea {...bind("conditions")} maxLength={300} placeholder="اذكر الحالات المعروفة"/></label>
+        <label className="wide">الأدوية والجرعات<textarea {...bind("meds")} maxLength={600} placeholder="اكتب اسم كل دواء وجرعته في سطر مستقل"/></label>
+      </div>
+      <div className="identity-actions"><button className="primary-button">إصدار البطاقة</button>
+        <button type="button" className="subtle" onClick={()=>setInfo({name:"نورة",age:"40",blood:"O+",conditions:"ارتفاع ضغط الدم وارتفاع الكوليسترول",allergies:"البنسلين · حساسية شديدة",meds:"أملوديبين · ٥ ملغ يوميًا\nلوسارتان · ٥٠ ملغ يوميًا\nأتورفاستاتين · ٢٠ ملغ يوميًا",contact:""})}>تعبئة بيانات نورة</button></div>
+    </form> : <>
+      {step==="identity" ? <div className="my-pass">
+        <div><Logo small/><h3>{value("name")}</h3>
+        <div>العمر · {value("age")}</div><div>فصيلة الدم · <bdi dir="ltr">{value("blood")}</bdi></div></div>
+        <button onClick={()=>setStep("doctor")} aria-label="فتح بطاقة الطوارئ"><DemoQr/><span>اضغط للعرض</span></button>
+      </div> : <h3>{value("name")} · العمر {value("age")}</h3>}
+      {step==="identity" && <p>الرمز داخل البطاقة يفتح عرض الطبيب بالضغط عليه فقط.</p>}
+      <div className="modal-data critical">
+        <div className="danger-box"><span>الحساسية وشدتها</span><b>{value("allergies")}</b></div>
+        <div><span>فصيلة الدم</span><b dir="ltr">{value("blood")}</b></div>
+        <div><span>الأمراض المزمنة</span><b>{value("conditions")}</b></div>
+        <div><span>رقم التواصل للطوارئ</span><b dir="ltr">{value("contact")}</b></div>
+        <div><span>الأدوية والجرعات</span><b>{value("meds")}</b></div>
+      </div>
+      <div className="identity-actions">
+        <button className="primary-button" onClick={()=>setStep(step==="identity"?"doctor":"identity")}>{step==="identity"?"عرض البطاقة من منظور الطبيب":"العودة إلى بطاقتي"}</button>
+        <button className="subtle" onClick={()=>setStep("form")}>تعديل البيانات</button>
+        <button className="subtle" onClick={close}>مسح وإغلاق</button>
+      </div>
+    </>}
+  </section>;
 }
